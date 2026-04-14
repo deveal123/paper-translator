@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output files (generated per-paper)
+*_output/
+output/
+
+# Exported graph files (generated, not source)
+data/paper_graph.dot
+data/paper_graph.md
+data/paper_graph_export.json
+
+# Keep the graph data template but ignore user data
+# (paper_graph.json is tracked as empty template)
