@@ -99,8 +99,13 @@ echo ""
 # ═══════════════════════════════════════════════════
 echo -e "${BLUE}[1/3] 시스템 도구 확인...${NC}"
 
+# Windows에선 python3가 없고 python만 있을 수 있음
+PYTHON_BIN="python3"
+if ! command -v python3 &> /dev/null && command -v python &> /dev/null; then
+    PYTHON_BIN="python"
+fi
 ALL_OK=true
-for tool in python3 pdftotext pdfimages pdftoppm pdfinfo; do
+for tool in "$PYTHON_BIN" pdftotext pdfimages pdftoppm pdfinfo; do
     if command -v "$tool" &> /dev/null; then
         echo -e "  ${GREEN}✓${NC} $tool"
     else
@@ -121,6 +126,21 @@ if [ "$ALL_OK" = false ]; then
         sudo apt update -qq && sudo apt install -y poppler-utils 2>/dev/null || {
             echo -e "  ${YELLOW}→ 수동 설치 필요: ${CYAN}sudo apt install poppler-utils${NC}"
         }
+    elif [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+        echo -e "  Windows 감지 — poppler 설치 시도..."
+        if command -v winget &> /dev/null; then
+            winget install -e --id oschwartz10612.Poppler --accept-source-agreements --accept-package-agreements 2>/dev/null \
+                || echo -e "  ${YELLOW}→ winget 설치 실패. 수동: ${CYAN}winget install oschwartz10612.Poppler${NC}"
+        elif command -v scoop &> /dev/null; then
+            scoop install poppler 2>/dev/null || echo -e "  ${YELLOW}→ 수동: ${CYAN}scoop install poppler${NC}"
+        elif command -v choco &> /dev/null; then
+            choco install -y poppler 2>/dev/null || echo -e "  ${YELLOW}→ 수동: ${CYAN}choco install poppler${NC}"
+        else
+            echo -e "  ${YELLOW}→ winget/scoop/choco 없음. 수동 설치 필요:${NC}"
+            echo -e "    ${CYAN}https://github.com/oschwartz10612/poppler-windows/releases${NC}"
+            echo -e "    다운로드 후 bin/ 폴더를 PATH에 추가하세요."
+        fi
+        echo -e "  ${YELLOW}⚠${NC} 설치 후 새 셸을 열어야 PATH가 반영됩니다."
     else
         echo -e "  ${YELLOW}→ poppler-utils를 수동으로 설치해 주세요.${NC}"
     fi
@@ -133,20 +153,37 @@ echo ""
 echo -e "${BLUE}[2/3] Python 패키지 설치...${NC}"
 
 PIP_OPTS=""
-if ! python3 -c "import sys; sys.exit(0 if hasattr(sys,'base_prefix') and sys.base_prefix!=sys.prefix else 1)" 2>/dev/null; then
-    python3 -c "import sysconfig; print(sysconfig.get_path('purelib'))" 2>/dev/null | grep -q "dist-packages" && PIP_OPTS="--break-system-packages"
+# Windows가 아닐 때만 --break-system-packages 고려 (Debian/Ubuntu PEP 668 대응)
+if [[ "$OSTYPE" != "msys" && "$OSTYPE" != "cygwin" && "$OSTYPE" != "win32" ]]; then
+    if ! "$PYTHON_BIN" -c "import sys; sys.exit(0 if hasattr(sys,'base_prefix') and sys.base_prefix!=sys.prefix else 1)" 2>/dev/null; then
+        "$PYTHON_BIN" -c "import sysconfig; print(sysconfig.get_path('purelib'))" 2>/dev/null | grep -q "dist-packages" && PIP_OPTS="--break-system-packages"
+    fi
 fi
 
+FAILED_PKGS=""
 for pair in "pdfplumber:pdfplumber" "pypdf:pypdf" "PyMuPDF:fitz"; do
     pkg="${pair%%:*}"
     mod="${pair##*:}"
-    if python3 -c "import ${mod}" 2>/dev/null; then
+    if "$PYTHON_BIN" -c "import ${mod}" 2>/dev/null; then
         echo -e "  ${GREEN}✓${NC} $pkg"
     else
-        echo -ne "  ${YELLOW}→${NC} $pkg 설치 중... "
-        pip3 install "$pkg" $PIP_OPTS -q 2>/dev/null && echo -e "${GREEN}완료${NC}" || echo -e "${RED}실패${NC}"
+        echo -e "  ${YELLOW}→${NC} $pkg 설치 중..."
+        if "$PYTHON_BIN" -m pip install "$pkg" $PIP_OPTS -q && "$PYTHON_BIN" -c "import ${mod}" 2>/dev/null; then
+            echo -e "    ${GREEN}완료${NC}"
+        else
+            echo -e "    ${RED}실패${NC} — 수동 설치: ${CYAN}$PYTHON_BIN -m pip install $pkg${NC}"
+            FAILED_PKGS="$FAILED_PKGS $pkg"
+        fi
     fi
 done
+
+if [ -n "$FAILED_PKGS" ]; then
+    echo ""
+    echo -e "${RED}❌ Python 패키지 설치 실패:${FAILED_PKGS}${NC}"
+    echo -e "${YELLOW}   의존성이 갖춰지지 않아 스킬 등록을 중단합니다.${NC}"
+    echo -e "   위 수동 설치 명령을 실행한 뒤 다시 ${CYAN}bash install.sh${NC} 를 실행하세요."
+    exit 1
+fi
 
 if [ "$DEPS_ONLY" = true ]; then
     echo -e "\n${GREEN}✅ 의존성 설치 완료${NC}"

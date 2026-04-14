@@ -104,7 +104,7 @@ def cmd_add(args):
         tags = input("태그 (쉼표 구분): ").strip()
 
     if paper_id in graph["nodes"]:
-        print(f"⚠️  이미 존재하는 ID: {paper_id}")
+        print(f"  이미 존재하는 ID: {paper_id}")
         overwrite = input("덮어쓰시겠습니까? (y/N): ").strip().lower()
         if overwrite != "y":
             return
@@ -123,7 +123,7 @@ def cmd_add(args):
     }
 
     save_graph(graph)
-    print(f"✅ 논문 등록: [{paper_id}] {title}")
+    print(f" 논문 등록: [{paper_id}] {title}")
 
 
 def cmd_link(args):
@@ -136,20 +136,20 @@ def cmd_link(args):
     note = args.note or ""
 
     if source not in graph["nodes"]:
-        print(f"❌ 존재하지 않는 ID: {source}")
+        print(f" 존재하지 않는 ID: {source}")
         return
     if target not in graph["nodes"]:
-        print(f"❌ 존재하지 않는 ID: {target}")
+        print(f" 존재하지 않는 ID: {target}")
         return
     if relation not in RELATION_TYPES and relation != "custom":
-        print(f"❌ 유효하지 않은 관계 유형: {relation}")
+        print(f" 유효하지 않은 관계 유형: {relation}")
         print(f"   허용 유형: {', '.join(RELATION_TYPES.keys())}")
         return
 
     # 중복 체크
     for edge in graph["edges"]:
         if edge["source"] == source and edge["target"] == target and edge["relation"] == relation:
-            print(f"⚠️  이미 존재하는 관계: {source} --[{relation}]--> {target}")
+            print(f"  이미 존재하는 관계: {source} --[{relation}]--> {target}")
             return
 
     graph["edges"].append({
@@ -163,7 +163,7 @@ def cmd_link(args):
     save_graph(graph)
     src_title = graph["nodes"][source]["title"]
     tgt_title = graph["nodes"][target]["title"]
-    print(f"✅ 관계 등록: [{source}] --[{relation}]--> [{target}]")
+    print(f" 관계 등록: [{source}] --[{relation}]--> [{target}]")
     print(f"   {src_title} → {tgt_title}")
 
 
@@ -178,10 +178,10 @@ def cmd_unlink(args):
     after = len(graph["edges"])
 
     if before == after:
-        print(f"⚠️  해당 관계를 찾을 수 없습니다.")
+        print(f"  해당 관계를 찾을 수 없습니다.")
     else:
         save_graph(graph)
-        print(f"✅ {before - after}개 관계 삭제")
+        print(f" {before - after}개 관계 삭제")
 
 
 def cmd_show(args):
@@ -190,11 +190,11 @@ def cmd_show(args):
     paper_id = args.paper_id
 
     if paper_id not in graph["nodes"]:
-        print(f"❌ 존재하지 않는 ID: {paper_id}")
+        print(f" 존재하지 않는 ID: {paper_id}")
         return
 
     node = graph["nodes"][paper_id]
-    print(f"\n📄 [{paper_id}] {node['title']}")
+    print(f"\n [{paper_id}] {node['title']}")
     print(f"   저자: {node['authors']}  |  연도: {node.get('year', '?')}")
     print(f"   태그: {', '.join(node.get('tags', []))}")
     print()
@@ -230,7 +230,7 @@ def cmd_info(args):
     paper_id = args.paper_id
 
     if paper_id not in graph["nodes"]:
-        print(f"❌ 존재하지 않는 ID: {paper_id}")
+        print(f" 존재하지 않는 ID: {paper_id}")
         return
 
     node = graph["nodes"][paper_id]
@@ -243,7 +243,7 @@ def cmd_edit(args):
     paper_id = args.paper_id
 
     if paper_id not in graph["nodes"]:
-        print(f"❌ 존재하지 않는 ID: {paper_id}")
+        print(f" 존재하지 않는 ID: {paper_id}")
         return
 
     node = graph["nodes"][paper_id]
@@ -258,7 +258,7 @@ def cmd_edit(args):
 
     node["modified"] = datetime.now().isoformat()
     save_graph(graph)
-    print(f"✅ 수정 완료: [{paper_id}] {node['title']}")
+    print(f" 수정 완료: [{paper_id}] {node['title']}")
 
 
 def cmd_remove(args):
@@ -267,7 +267,7 @@ def cmd_remove(args):
     paper_id = args.paper_id
 
     if paper_id not in graph["nodes"]:
-        print(f"❌ 존재하지 않는 ID: {paper_id}")
+        print(f" 존재하지 않는 ID: {paper_id}")
         return
 
     title = graph["nodes"][paper_id]["title"]
@@ -284,7 +284,7 @@ def cmd_remove(args):
     del graph["nodes"][paper_id]
 
     save_graph(graph)
-    print(f"✅ 삭제 완료: [{paper_id}] {title} (관련 엣지 {edge_count}개 함께 삭제)")
+    print(f" 삭제 완료: [{paper_id}] {title} (관련 엣지 {edge_count}개 함께 삭제)")
 
 
 def cmd_list(args):
@@ -292,10 +292,10 @@ def cmd_list(args):
     graph = load_graph()
 
     if not graph["nodes"]:
-        print("📭 등록된 논문이 없습니다.")
+        print(" 등록된 논문이 없습니다.")
         return
 
-    print(f"\n📚 등록된 논문 ({len(graph['nodes'])}개)")
+    print(f"\n 등록된 논문 ({len(graph['nodes'])}개)")
     print("-" * 80)
 
     # 연도순 정렬
@@ -331,10 +331,10 @@ def cmd_search(args):
             results.append(node)
 
     if not results:
-        print(f"🔍 '{args.query}'에 대한 결과가 없습니다.")
+        print(f" '{args.query}'에 대한 결과가 없습니다.")
         return
 
-    print(f"\n🔍 '{args.query}' 검색 결과 ({len(results)}개)")
+    print(f"\n '{args.query}' 검색 결과 ({len(results)}개)")
     for node in results:
         year = node.get("year", "?")
         print(f"  [{node['id']}] ({year}) {node['title']} — {node['authors']}")
@@ -349,7 +349,7 @@ def cmd_export(args):
         output_path = os.path.join(DATA_DIR, "paper_graph_export.json")
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(graph, f, ensure_ascii=False, indent=2)
-        print(f"✅ JSON 내보내기: {output_path}")
+        print(f" JSON 내보내기: {output_path}")
 
     elif fmt == "dot":
         # Graphviz DOT 형식
@@ -365,7 +365,7 @@ def cmd_export(args):
 
         with open(output_path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines))
-        print(f"✅ DOT 내보내기: {output_path}")
+        print(f" DOT 내보내기: {output_path}")
         print(f"   시각화: dot -Tpng {output_path} -o paper_graph.png")
 
     elif fmt == "md":
@@ -398,7 +398,7 @@ def cmd_export(args):
 
         with open(output_path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines))
-        print(f"✅ Markdown 내보내기: {output_path}")
+        print(f" Markdown 내보내기: {output_path}")
 
 
 def cmd_stats(args):
@@ -407,7 +407,7 @@ def cmd_stats(args):
     nodes = graph["nodes"]
     edges = graph["edges"]
 
-    print(f"\n📊 그래프 통계")
+    print(f"\n 그래프 통계")
     print(f"   논문 수: {len(nodes)}")
     print(f"   관계 수: {len(edges)}")
 

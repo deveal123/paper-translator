@@ -93,14 +93,14 @@ def build_full_translation_md(sections: list, figures: list,
     lines.append(f"**저자**: {author}")
     if metadata.get("subject"):
         lines.append(f"**주제**: {metadata['subject']}")
-    lines.append(f"**저작권 상태**: ✅ 오픈 액세스 — 전문 번역")
+    lines.append(f"**저작권 상태**:  오픈 액세스 — 전문 번역")
     lines.append(f"**번역 일시**: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     lines.append("")
     lines.append("---")
     lines.append("")
 
     # 번역 안내
-    lines.append("> 💡 **번역 안내**: 이 문서는 오픈 액세스 논문의 전문 번역본입니다.")
+    lines.append(">  **번역 안내**: 이 문서는 오픈 액세스 논문의 전문 번역본입니다.")
     lines.append("> 전문 용어는 `영문(한국어)` 형태로 병기하였으며, 수식은 LaTeX로 표기하였습니다.")
     lines.append("")
 
@@ -134,7 +134,7 @@ def build_full_translation_md(sections: list, figures: list,
     if figures:
         lines.append("---")
         lines.append("")
-        lines.append("## 📊 Figure 목록")
+        lines.append("##  Figure 목록")
         lines.append("")
         for fig in figures:
             fig_num = fig.get("figure_number", fig.get("index", "?"))
@@ -151,7 +151,7 @@ def build_full_translation_md(sections: list, figures: list,
     if references:
         lines.append("---")
         lines.append("")
-        lines.append("## 📚 참고문헌 (References)")
+        lines.append("##  참고문헌 (References)")
         lines.append("")
         for ref in references:
             lines.append(f"{ref['number']}. {ref['text']}")
@@ -183,20 +183,20 @@ def build_summary_translation_md(sections: list, figures: list,
     if metadata.get("subject"):
         lines.append(f"**주제**: {metadata['subject']}")
     lines.append(f"**출판사/저작권**: {publisher}")
-    lines.append(f"**저작권 상태**: ⚠️ 저작권 보호 — 요약 모드")
+    lines.append(f"**저작권 상태**:  저작권 보호 — 요약 모드")
     lines.append(f"**번역 일시**: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     lines.append("")
     lines.append("---")
     lines.append("")
 
     # 요약 모드 안내
-    lines.append("> ⚠️ **저작권 안내**: 이 논문은 저작권이 보호되는 출판물입니다.")
+    lines.append(">  **저작권 안내**: 이 논문은 저작권이 보호되는 출판물입니다.")
     lines.append("> 전문 번역 대신 **섹션별 핵심 요약**과 **주요 참고문헌**을 제공합니다.")
     lines.append("> 전문은 원본 논문을 참조하세요.")
     lines.append("")
 
     # 핵심 기여점 (있으면)
-    lines.append("## 🎯 핵심 기여점 (Key Contributions)")
+    lines.append("##  핵심 기여점 (Key Contributions)")
     lines.append("")
     lines.append("<!-- Claude가 논문 분석 후 3~5개 핵심 기여점을 여기에 작성 -->")
     lines.append("1. ")
@@ -240,7 +240,7 @@ def build_summary_translation_md(sections: list, figures: list,
     if figures:
         lines.append("---")
         lines.append("")
-        lines.append("## 📊 Figure 목록")
+        lines.append("##  Figure 목록")
         lines.append("")
         for fig in figures:
             fig_num = fig.get("figure_number", fig.get("index", "?"))
@@ -255,7 +255,7 @@ def build_summary_translation_md(sections: list, figures: list,
     if references:
         lines.append("---")
         lines.append("")
-        lines.append("## 📚 주요 참고문헌 (Key References)")
+        lines.append("##  주요 참고문헌 (Key References)")
         lines.append("")
         lines.append("<!-- Claude가 본문에서 자주 인용된 참고문헌을 선별하여 중요도 표시 -->")
         lines.append("")
@@ -270,7 +270,7 @@ def build_summary_translation_md(sections: list, figures: list,
     lines.append("")
     lines.append(f"*이 요약은 {datetime.now().strftime('%Y-%m-%d')}에 "
                  f"paper-translator 스킬로 생성되었습니다.*")
-    lines.append(f"*⚠️ 저작권 보호 논문이므로 전문 번역이 아닌 요약본입니다.*")
+    lines.append(f"* 저작권 보호 논문이므로 전문 번역이 아닌 요약본입니다.*")
 
     return "\n".join(lines)
 
@@ -312,9 +312,6 @@ def build_markdown(output_dir: str, mode: str = None) -> str:
     references = sections_data.get("references", [])
     metadata = sections_data.get("metadata", {})
 
-    print(f"📝 Markdown 생성 모드: {'전문 번역' if mode == 'full' else '요약 번역'}")
-    print(f"   섹션: {len(sections)}개, Figure: {len(figures)}개, 참고문헌: {len(references)}개")
-
     if mode == "full":
         md_content = build_full_translation_md(
             sections, figures, references, metadata, copyright_data
@@ -329,7 +326,7 @@ def build_markdown(output_dir: str, mode: str = None) -> str:
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(md_content)
 
-    print(f"\n✅ Markdown 저장: {output_path}")
+    print(f"markdown: {output_path} (mode={mode})")
     return output_path
 
 

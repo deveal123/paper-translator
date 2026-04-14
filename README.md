@@ -53,7 +53,17 @@ sudo apt install poppler-utils
 
 # macOS
 brew install poppler
+
+# Windows (Git Bash에서 install.sh 실행 / 택 1)
+winget install oschwartz10612.Poppler
+scoop install poppler
+choco install poppler
+# 또는 수동: https://github.com/oschwartz10612/poppler-windows/releases
+# 다운로드 후 bin/ 폴더를 PATH에 추가
 ```
+
+> Windows에서는 **Git Bash**(또는 MSYS2) 쉘에서 `bash install.sh`를 실행하세요.
+> poppler가 없으면 install.sh가 winget/scoop/choco를 자동 탐지해 설치를 시도합니다.
 
 **Python 패키지:**
 ```bash

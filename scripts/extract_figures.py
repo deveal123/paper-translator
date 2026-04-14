@@ -205,8 +205,8 @@ def extract_with_pymupdf(pdf_path: str, output_dir: str) -> list:
                     "width": pix.width,
                     "height": pix.height,
                 })
-            except Exception as e:
-                print(f"  ⚠ 이미지 추출 실패 (xref={xref}): {e}")
+            except Exception:
+                pass
 
     doc.close()
     return extracted
@@ -220,25 +220,11 @@ def process_figures(pdf_path: str, output_dir: str = None) -> dict:
     figures_dir = os.path.join(output_dir, "figures")
     os.makedirs(figures_dir, exist_ok=True)
 
-    print(f"[1/5] 래스터 이미지 추출 중...")
     raster_images = extract_raster_images(pdf_path, figures_dir)
-    print(f"      → {len(raster_images)}개 래스터 이미지")
-
-    print(f"[2/5] PyMuPDF로 이미지 추출 중...")
     pymupdf_images = extract_with_pymupdf(pdf_path, figures_dir)
-    print(f"      → {len(pymupdf_images)}개 이미지 (위치 정보 포함)")
-
-    print(f"[3/5] Figure 페이지 감지 중...")
     figure_pages = detect_figure_pages(pdf_path)
-    print(f"      → Figure 감지 페이지: {figure_pages}")
-
-    print(f"[4/5] Figure 페이지 래스터화 중...")
     rasterized = rasterize_figure_pages(pdf_path, figures_dir, figure_pages)
-    print(f"      → {len(rasterized)}개 페이지 래스터화")
-
-    print(f"[5/5] Figure 캡션 추출 중...")
     captions = extract_figure_captions(pdf_path)
-    print(f"      → {len(captions)}개 캡션")
 
     # 최종 Figure 디렉토리에 정리 복사
     final_dir = os.path.join(figures_dir, "final")
@@ -293,8 +279,7 @@ def process_figures(pdf_path: str, output_dir: str = None) -> dict:
     output_path = os.path.join(output_dir, "figures.json")
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print(f"\n✅ 결과 저장: {output_path}")
-    print(f"   Figure 디렉토리: {final_dir}")
+    print(f"figures: {len(final_figures)} images, {len(captions)} captions")
 
     return result
 

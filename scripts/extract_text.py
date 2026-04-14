@@ -174,26 +174,15 @@ def process_paper(pdf_path: str, output_dir: str = None) -> dict:
         output_dir = os.path.splitext(pdf_path)[0] + "_output"
     os.makedirs(output_dir, exist_ok=True)
 
-    print(f"[1/4] 페이지별 텍스트 추출 중... ({pdf_path})")
     pages = extract_text_by_page(pdf_path)
-    print(f"      → {len(pages)}페이지 추출 완료")
-
-    print("[2/4] 섹션 분리 중...")
     sections = split_into_sections(pages)
-    print(f"      → {len(sections)}개 섹션 감지")
-
-    print("[3/4] 수식 영역 감지 중...")
     total_math = sum(len(s["math_regions"]) for s in sections)
-    print(f"      → {total_math}개 수식 라인 감지")
-
-    print("[4/4] 참고문헌 추출 중...")
     references = []
     for section in sections:
         title_lower = section["title"].lower()
         if "reference" in title_lower or "bibliography" in title_lower:
             references = extract_references(section["text"])
             break
-    print(f"      → {len(references)}개 참고문헌 추출")
 
     # 메타데이터 추출
     reader = PdfReader(pdf_path)
@@ -228,7 +217,7 @@ def process_paper(pdf_path: str, output_dir: str = None) -> dict:
     output_path = os.path.join(output_dir, "sections.json")
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print(f"\n✅ 결과 저장: {output_path}")
+    print(f"text: {len(pages)}p, {len(sections)} sections, {total_math} math, {len(references)} refs")
 
     return result
 
